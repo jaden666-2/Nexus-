@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Functional Habit & Life Tracker</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        :root {
+            /* Default Dark Theme */
+            --bg-dark: #1b1c20;
+            --bg-panel: #24262b;
+            --bg-card: #2d3036;
+            --accent: #ff5a36;
+            --accent-hover: #ff7355;
+            --text-main: #f4f4f5;
+            --text-muted: #8a8d98;
+            --border: #3a3d45;
+            --success: #10b981;
+            --danger: #ef4444;
+            
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 999px;
+            --transition: all 0.3s ease;
+        }
+
+        /* Light Theme Override */
+        body.light-theme {
+            --bg-dark: #f3f4f6;
+            --bg-panel: #ffffff;
+            --bg-card: #f9fafb;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--radius-full); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* Typography & Utilities */
+        h1, h2, h3 { font-weight: 600; }
+        .text-muted { color: var(--text-muted); }
+        .text-accent { color: var(--accent); }
+        .text-sm { font-size: 0.85rem; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 8px; } .gap-4 { gap: 16px; }
+        .mt-4 { margin-top: 16px; } .mb-4 { margin-bottom: 16px; }
+        .w-100 { width: 100%; }
+
+        /* Buttons */
+        .btn {
+            background: var(--bg-card); color: var(--text-main);
+            border: 1px solid var(--border); padding: 10px 20px;
+            border-radius: var(--radius-full); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-size: 0.9rem; transition: var(--transition);
+        }
+        .btn:hover { background: var(--border); }
+        .btn-primary { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+        .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+        /* Inputs */
+        input[type="text"], input[type="number"], select, textarea {
+            width: 100%; background: var(--bg-dark); border: 1px solid var(--border);
+            color: var(--text-main); padding: 14px; border-radius: var(--radius-md);
+            font-size: 1rem; outline: none; transition: var(--transition);
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px; background-color: var(--bg-panel);
+            border-right: 1px solid var(--border); display: flex;
+            flex-direction: column; padding: 24px; z-index: 10;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; font-weight: 700; margin-bottom: 40px; }
+        .logo i { color: var(--accent); }
+        .nav-menu { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 16px; padding: 12px 16px;
+            border-radius: var(--radius-md); color: var(--text-muted);
+            cursor: pointer; transition: var(--transition); font-weight: 500;
+        }
+        .nav-item:hover, .nav-item.active { color: var(--text-main); background: var(--bg-card); }
+        .nav-item.active { position: relative; }
+        .nav-item.active::before {
+            content: ''; position: absolute; left: 0; top: 50%;
+            transform: translateY(-50%); height: 60%; width: 4px;
+            background: var(--accent); border-radius: 0 4px 4px 0;
+        }
+
+        /* User Panel */
+        .user-panel { background: var(--bg-card); padding: 16px; border-radius: var(--radius-lg); margin-top: auto; }
+        .user-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px;}
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: #000; font-weight: bold; text-transform: uppercase;}
+        .level-bar { background: var(--bg-dark); height: 8px; border-radius: 4px; overflow: hidden; }
+        .level-progress { background: var(--accent); height: 100%; transition: width 0.5s ease; }
+
+        /* Main Content */
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; position: relative; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        
+        /* Grid */
+        .grid { display: grid; gap: 24px; }
+        .grid-2 { grid-template-columns: 1fr 1fr; }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+        /* Cards */
+        .card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; transition: border-color 0.3s;}
+        .stat-card { display: flex; flex-direction: column; gap: 8px; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: var(--text-main); }
+        
+        /* Checklist */
+        .checklist-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 0; border-bottom: 1px solid var(--border);
+        }
+        .checklist-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .checkbox-wrapper { cursor: pointer; display: flex; align-items: center;}
+        .checkbox-wrapper i { color: var(--border); transition: var(--transition); width: 24px; height: 24px;}
+        .checkbox-wrapper.checked i { color: var(--accent); }
+
+        /* Habit Tracker Specifics */
+        .filter-pills { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+        .pill {
+            background: var(--bg-panel); border: 1px solid var(--border); padding: 8px 16px;
+            border-radius: var(--radius-full); font-size: 0.85rem; color: var(--text-muted);
+            display: flex; align-items: center; gap: 8px; cursor: pointer; transition: var(--transition);
+        }
+        .pill.active { border-color: var(--accent); color: var(--accent); }
+
+        .habit-card {
+            display: flex; align-items: center; background: var(--bg-panel);
+            border: 1px solid var(--border); border-radius: var(--radius-lg);
+            padding: 20px; gap: 20px; transition: var(--transition);
+        }
+        .habit-icon {
+            width: 50px; height: 50px; border-radius: 50%; background: var(--bg-card);
+            display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+        }
+
+        /* Mood Grid */
+        .mood-grid { display: flex; gap: 16px; justify-content: space-between; margin-top: 16px; }
+        .mood-btn {
+            flex: 1; aspect-ratio: 1; background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: var(--radius-md); font-size: 1.8rem; display: flex; align-items: center;
+            justify-content: center; cursor: pointer; transition: var(--transition);
+        }
+        .mood-btn:hover { background: var(--accent); border-color: var(--accent); transform: translateY(-4px); }
+
+        /* Focus Mode Overlay */
+        .focus-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--bg-dark); z-index: 1000; display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+        }
+        .focus-overlay.active { display: flex; }
+        .timer-display { font-size: 6rem; font-weight: 700; color: var(--accent); margin: 20px 0; font-variant-numeric: tabular-nums; }
+
+        /* Modals */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 50;
+        }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--bg-panel); padding: 32px; border-radius: var(--radius-lg); width: 100%; max-width: 400px; border: 1px solid var(--border); }
+
+        /* Toast Notifications */
+        .toast-container { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 12px; z-index: 9999; }
+        .toast {
+            background: var(--bg-card); border: 1px solid var(--accent); color: var(--text-main);
+            padding: 16px 24px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 12px;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+
+        /* Breathing Animation */
+        .breath-circle {
+            width: 150px; height: 150px; border-radius: 50%;
+            background: radial-gradient(circle, var(--accent) 0%, rgba(255,90,54,0.1) 70%);
+            display: flex; align-items: center; justify-content: center; color: #000; font-weight: 600;
+            transition: transform 4s ease-in-out, opacity 4s ease-in-out;
+            opacity: 0.5; transform: scale(0.8);
+        }
+        .breath-circle.inhale { transform: scale(1.6); opacity: 1; }
+
+        /* Simple Bar Chart */
+        .bar-chart { display: flex; align-items: flex-end; gap: 12px; height: 150px; margin-top: 20px; border-bottom: 1px solid var(--border); padding-bottom: 8px;}
+        .bar { flex: 1; background: var(--bg-card); border-radius: 4px 4px 0 0; position: relative; transition: height 0.5s; display: flex; justify-content: center;}
+        .bar.fill { background: var(--accent); }
+        .bar-label { position: absolute; bottom: -25px; font-size: 0.8rem; color: var(--text-muted); }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { 
+                width: 100%; height: 70px; flex-direction: row; padding: 10px; 
+                border-right: none; border-top: 1px solid var(--border); position: fixed; bottom: 0; 
+            }
+            .logo, .user-panel { display: none; }
+            .nav-menu { flex-direction: row; justify-content: space-around; width: 100%; }
+            .nav-item { flex-direction: column; gap: 4px; font-size: 0.7rem; padding: 8px; }
+            .nav-item span { display: none; }
+            .nav-item.active::before { width: 100%; height: 4px; top: 0; left: 0; border-radius: 0 0 4px 4px; transform: none;}
+            .main-content { padding: 20px; padding-bottom: 90px; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="logo"><i data-lucide="hexagon"></i> Nexus.</div>
+        <div class="nav-menu">
+            <a class="nav-item active" onclick="navigate('dashboard')"><i data-lucide="layout-dashboard"></i> <span>Dashboard</span></a>
+            <a class="nav-item" onclick="navigate('habits')"><i data-lucide="check-circle"></i> <span>Habits</span></a>
+            <a class="nav-item" onclick="navigate('journal')"><i data-lucide="book-open"></i> <span>Journal</span></a>
+            <a class="nav-item" onclick="navigate('mental')"><i data-lucide="heart-handshake"></i> <span>Mental Health</span></a>
+            <a class="nav-item" onclick="navigate('tasks')"><i data-lucide="list-todo"></i> <span>Tasks</span></a>
+            <a class="nav-item" onclick="navigate('routines')"><i data-lucide="sun"></i> <span>Routines</span></a>
+            <a class="nav-item" onclick="navigate('insights')"><i data-lucide="bar-chart-2"></i> <span>Insights</span></a>
+            <hr style="border-color: var(--border); margin: 10px 0;">
+            <a class="nav-item" onclick="navigate('settings')"><i data-lucide="settings"></i> <span>Settings</span></a>
+        </div>
+        <div class="user-panel">
+            <div class="user-header">
+                <div class="user-avatar" id="ui-avatar">G</div>
+                <div style="flex: 1; overflow: hidden;">
+                    <div style="font-size: 0.95rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;" id="ui-name">Guest</div>
+                    <div class="text-muted text-sm">Level <span id="ui-level">1</span></div>
+                </div>
+            </div>
+            <div class="level-bar"><div class="level-progress" id="ui-xp-bar" style="width: 0%;"></div></div>
+            <div class="text-muted text-sm mt-4 text-center"><span id="ui-xp">0</span> / <span id="ui-next-xp">100</span> XP</div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" id="app-content"></main>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Add Habit Modal -->
+    <div class="modal" id="habitModal">
+        <div class="modal-content">
+            <h2 class="mb-4">Create New Habit</h2>
+            <div class="flex" style="flex-direction: column; gap: 16px;">
+                <input type="text" id="habitName" placeholder="Habit Name (e.g., Drink Water)">
+                <select id="habitArea">
+                    <option value="Personal">Personal</option>
+                    <option value="Fitness">Fitness</option>
+                    <option value="Learning">Learning</option>
+                    <option value="Health">Health</option>
+                </select>
+                <div class="flex gap-4">
+                    <button class="btn" style="flex: 1;" onclick="closeModal('habitModal')">Cancel</button>
+                    <button class="btn btn-primary" style="flex: 1;" onclick="saveNewHabit()">Save Habit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Focus Mode Overlay -->
+    <div class="focus-overlay" id="focusOverlay">
+        <h2 style="color: var(--text-muted);">Deep Work Session</h2>
+        <div class="timer-display" id="focusTimer">25:00</div>
+        <div class="flex gap-4">
+            <button class="btn btn-primary" id="btnTimerToggle" onclick="toggleTimer()"><i data-lucide="play"></i> Start</button>
+            <button class="btn" onclick="exitFocusMode()"><i data-lucide="x"></i> Exit</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Dynamic 5-Hour Prompt System ---
+        const ALL_PROMPTS = [
+            "What is one small win you had today, and how did it feel?",
+            "What are you most grateful for in this exact moment?",
+            "Describe a recent challenge and how you overcame it.",
+            "What is something you want to learn or improve this week?",
+            "What made you smile recently?",
+            "If you could give your past self one piece of advice today, what would it be?",
+            "What is a habit you want to let go of, and why?",
+            "How are you feeling physically and mentally today?",
+            "What is your main focus right now, and is it aligning with your goals?",
+            "Write down three things you love about yourself."
+        ];
+
+        // --- Central State Management (Reset & Clean) ---
+        let state = {
+            view: 'dashboard',
+            user: { 
+                name: 'Guest', 
+                goal: 'To become the best version of myself.', 
+                xp: 0, 
+                level: 1, 
+                nextLevelXp: 100, 
+                notifications: true,
+                theme: 'dark'
+            },
+            habits: [],  // Starts empty
+            tasks: [],   // Starts empty
+            journal: [], // Starts empty
+            moods: { "awful": 0, "bad": 0, "neutral": 0, "good": 0, "awesome": 0 },
+            
+            // App state variables
+            habitFilter: 'All Areas',
+            promptState: {
+                currentPrompt: ALL_PROMPTS[0],
+                lastUpdated: Date.now()
+            },
+            timerActive: false, timeLeft: 1500, timerInterval: null,
+            breathingActive: false, breathingInterval: null
+        };
+
+        // --- Time & Greetings ---
+        function getGreeting() {
+            const hrs = new Date().getHours();
+            if (hrs < 12) return "Good morning";
+            if (hrs < 18) return "Good afternoon";
+            return "Good evening";
+        }
+
+        function getDateString() {
+            return new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+        }
+
+        function checkDailyPrompt() {
+            const FIVE_HOURS = 5 * 60 * 60 * 1000;
+            if (Date.now() - state.promptState.lastUpdated >= FIVE_HOURS) {
+                const randomPrompt = ALL_PROMPTS[Math.floor(Math.random() * ALL_PROMPTS.length)];
+                state.promptState.currentPrompt = randomPrompt;
+                state.promptState.lastUpdated = Date.now();
+            }
+        }
+
+        // --- Core Utility Functions ---
+        function updateUI() {
+            checkDailyPrompt();
+
+            // Update sidebar user info
+            document.getElementById('ui-name').innerText = state.user.name || 'Guest';
+            document.getElementById('ui-avatar').innerText = (state.user.name || 'G').charAt(0);
+            document.getElementById('ui-level').innerText = state.user.level;
+            document.getElementById('ui-xp').innerText = state.user.xp;
+            document.getElementById('ui-next-xp').innerText = state.user.nextLevelXp;
+            document.getElementById('ui-xp-bar').style.width = `${(state.user.xp / state.user.nextLevelXp) * 100}%`;
+            
+            // Apply Theme
+            if(state.user.theme === 'light') document.body.classList.add('light-theme');
+            else document.body.classList.remove('light-theme');
+
+            // Render View
+            const contentArea = document.getElementById('app-content');
+            switch(state.view) {
+                case 'dashboard': contentArea.innerHTML = renderDashboard(); break;
+                case 'habits': contentArea.innerHTML = renderHabits(); break;
+                case 'journal': contentArea.innerHTML = renderJournal(); break;
+                case 'mental': contentArea.innerHTML = renderMental(); break;
+                case 'tasks': contentArea.innerHTML = renderTasks(); break;
+                case 'routines': contentArea.innerHTML = renderRoutines(); break;
+                case 'insights': contentArea.innerHTML = renderInsights(); break;
+                case 'settings': contentArea.innerHTML = renderSettings(); break;
+            }
+            lucide.createIcons();
+            updateNavHighlight();
+        }
+
+        function showToast(message, icon = 'check-circle') {
+            if(!state.user.notifications) return; // Respect notification settings
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i data-lucide="${icon}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function addXP(amount) {
+            state.user.xp += amount;
+            if (state.user.xp >= state.user.nextLevelXp) {
+                state.user.level++;
+                state.user.xp -= state.user.nextLevelXp;
+                state.user.nextLevelXp = Math.floor(state.user.nextLevelXp * 1.5);
+                showToast(`Level Up! You reached Level ${state.user.level} 🎉`, 'award');
+            }
+            updateUI();
+        }
+
+        function navigate(view) {
+            state.view = view;
+            state.habitFilter = 'All Areas'; 
+            if(state.breathingActive) stopBreathing(); 
+            updateUI();
+        }
+
+        function updateNavHighlight() {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            const activeEl = Array.from(document.querySelectorAll('.nav-item')).find(el => el.getAttribute('onclick').includes(`'${state.view}'`));
+            if(activeEl) activeEl.classList.add('active');
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        // --- Settings & Profile Functions ---
+        function updateProfile(key, value) {
+            state.user[key] = value;
+            showToast(`Profile updated successfully!`, 'user-check');
+            updateUI();
+        }
+
+        function toggleTheme() {
+            state.user.theme = state.user.theme === 'dark' ? 'light' : 'dark';
+            updateUI();
+        }
+
+        function toggleNotifications() {
+            state.user.notifications = !state.user.notifications;
+            updateUI();
+            if(state.user.notifications) showToast("Notifications enabled!", "bell");
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href",     dataStr);
+            downloadAnchorNode.setAttribute("download", "nexus_tracker_data.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            showToast("Data exported successfully!", "download");
+        }
+
+        function resetData() {
+            if(confirm("Are you sure you want to reset all data? This cannot be undone.")) {
+                state.user.xp = 0;
+                state.user.level = 1;
+                state.user.nextLevelXp = 100;
+                state.habits = [];
+                state.tasks = [];
+                state.journal = [];
+                state.moods = { "awful": 0, "bad": 0, "neutral": 0, "good": 0, "awesome": 0 };
+                updateUI();
+                showToast("All data has been reset.", "alert-triangle");
+            }
+        }
+
+        // --- Feature Functions ---
+        // Habits
+        function toggleHabit(id) {
+            const habit = state.habits.find(h => h.id === id);
+            habit.done = !habit.done;
+            if(habit.done) {
+                habit.streak++;
+                addXP(15);
+                showToast(`Habit completed! +15 XP`);
+            } else {
+                habit.streak = Math.max(0, habit.streak - 1);
+            }
+            updateUI();
+        }
+
+        function saveNewHabit() {
+            const name = document.getElementById('habitName').value;
+            const area = document.getElementById('habitArea').value;
+            if(!name) return showToast('Please enter a habit name', 'alert-circle');
+            
+            const icons = { 'Personal': 'user', 'Fitness': 'dumbbell', 'Learning': 'book-open', 'Health': 'heart' };
+            state.habits.push({ id: Date.now(), name, area, icon: icons[area], done: false, streak: 0 });
+            
+            document.getElementById('habitName').value = '';
+            closeModal('habitModal');
+            showToast('New habit created!');
+            if(state.view !== 'habits') navigate('habits'); else updateUI();
+        }
+
+        function filterHabits(area) { state.habitFilter = area; updateUI(); }
+
+        // Tasks
+        function toggleTask(id) {
+            const task = state.tasks.find(t => t.id === id);
+            task.done = !task.done;
+            if(task.done) { addXP(10); showToast(`Task completed! +10 XP`); }
+            updateUI();
+        }
+        function addTask() {
+            const input = document.getElementById('newTaskInput');
+            if(input.value.trim() === '') return;
+            state.tasks.push({ id: Date.now(), text: input.value, done: false });
+            input.value = '';
+            updateUI();
+        }
+        function deleteTask(id) {
+            state.tasks = state.tasks.filter(t => t.id !== id);
+            updateUI();
+        }
+
+        // Journal & Mental
+        function saveJournalEntry() {
+            const input = document.getElementById('journalInput');
+            if(input.value.trim() === '') return showToast('Journal entry cannot be empty', 'alert-circle');
+            
+            const now = new Date();
+            const dateStr = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            state.journal.unshift({ id: Date.now(), date: dateStr, text: input.value, prompt: state.promptState.currentPrompt });
+            input.value = '';
+            addXP(20);
+            showToast('Journal saved! +20 XP');
+            updateUI();
+        }
+        function logMood(mood) {
+            state.moods[mood]++;
+            addXP(5);
+            showToast(`Mood logged! +5 XP`, 'smile');
+            updateUI();
+        }
+        function clearMind() {
+            const input = document.getElementById('brainDumpInput');
+            if(input.value.trim() !== '') {
+                input.value = '';
+                addXP(5);
+                showToast('Mind cleared. Good job letting it go.', 'wind');
+            }
+        }
+
+        // Focus Timer
+        function openFocusMode() { document.getElementById('focusOverlay').classList.add('active'); }
+        function exitFocusMode() { 
+            document.getElementById('focusOverlay').classList.remove('active'); 
+            clearInterval(state.timerInterval); state.timerActive = false; 
+            document.getElementById('btnTimerToggle').innerHTML = `<i data-lucide="play"></i> Start`;
+            lucide.createIcons();
+        }
+        function toggleTimer() {
+            const btn = document.getElementById('btnTimerToggle');
+            if(state.timerActive) {
+                clearInterval(state.timerInterval);
+                state.timerActive = false;
+                btn.innerHTML = `<i data-lucide="play"></i> Resume`;
+            } else {
+                state.timerActive = true;
+                btn.innerHTML = `<i data-lucide="pause"></i> Pause`;
+                state.timerInterval = setInterval(() => {
+                    if(state.timeLeft > 0) { state.timeLeft--; updateTimerDisplay(); } 
+                    else { exitFocusMode(); showToast("Focus session complete! +50 XP", "zap"); addXP(50); state.timeLeft = 1500; }
+                }, 1000);
+            }
+            lucide.createIcons();
+        }
+        function updateTimerDisplay() {
+            const mins = Math.floor(state.timeLeft / 60).toString().padStart(2, '0');
+            const secs = (state.timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('focusTimer').innerText = `${mins}:${secs}`;
+        }
+
+        // Breathing Tool
+        function toggleBreathing() {
+            const circle = document.getElementById('breathCircle');
+            const btn = document.getElementById('btnBreatheToggle');
+            if(state.breathingActive) {
+                stopBreathing();
+                btn.innerText = "Start Exercise";
+            } else {
+                state.breathingActive = true;
+                btn.innerText = "Stop";
+                circle.innerText = "Inhale";
+                circle.classList.add('inhale');
+                
+                state.breathingInterval = setInterval(() => {
+                    if(circle.classList.contains('inhale')) {
+                        circle.classList.remove('inhale');
+                        circle.innerText = "Exhale";
+                    } else {
+                        circle.classList.add('inhale');
+                        circle.innerText = "Inhale";
+                    }
+                }, 4000);
+            }
+        }
+        function stopBreathing() {
+            state.breathingActive = false;
+            clearInterval(state.breathingInterval);
+            const circle = document.getElementById('breathCircle');
+            if(circle) { circle.classList.remove('inhale'); circle.innerText = "Ready"; }
+        }
+
+        // --- Render Views ---
+        function renderDashboard() {
+            const completed = state.habits.filter(h => h.done).length;
+            const rate = state.habits.length > 0 ? Math.round((completed / state.habits.length) * 100) : 0;
+            const maxStreak = state.habits.reduce((max, h) => Math.max(max, h.streak), 0);
+            
+            // Personal Goal Block
+            const goalHtml = state.user.goal ? `
+                <div class="card mb-4" style="border-left: 4px solid var(--accent);">
+                    <div class="text-sm text-muted">Your Main Focus</div>
+                    <div style="font-size: 1.1rem; font-weight: 500; margin-top: 4px;">"${state.user.goal}"</div>
+                </div>
+            ` : '';
+
+            return `
+                <div class="header-top">
+                    <div><h1>${getGreeting()}, ${state.user.name || 'Friend'} 👋</h1><p class="text-muted">${getDateString()}</p></div>
+                    <button class="btn btn-primary" onclick="openFocusMode()"><i data-lucide="target"></i> Focus Mode</button>
+                </div>
+                ${goalHtml}
+                <div class="grid grid-4 mb-4">
+                    <div class="card stat-card">
+                        <div class="text-muted flex items-center gap-2"><i data-lucide="flame" class="text-accent"></i> Top Streak</div>
+                        <div class="stat-value">${maxStreak} <span style="font-size:1rem; color:var(--text-muted)">Days</span></div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="text-muted flex items-center gap-2"><i data-lucide="check-square"></i> Daily Rate</div>
+                        <div class="stat-value">${rate}%</div>
+                    </div>
+                    <div class="card stat-card" style="grid-column: span 2;">
+                        <div class="text-muted flex items-center gap-2"><i data-lucide="smile"></i> Quick Mood Log</div>
+                        <div class="mood-grid">
+                            <div class="mood-btn" onclick="logMood('awful')" title="Awful">😫</div>
+                            <div class="mood-btn" onclick="logMood('bad')" title="Bad">😕</div>
+                            <div class="mood-btn" onclick="logMood('neutral')" title="Neutral">😐</div>
+                            <div class="mood-btn" onclick="logMood('good')" title="Good">🙂</div>
+                            <div class="mood-btn" onclick="logMood('awesome')" title="Awesome">🤩</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-2">
+                    <div class="card">
+                        <div class="header-top" style="margin-bottom: 16px;">
+                            <h3>Today's Habits</h3><button class="btn" onclick="navigate('habits')">Manage</button>
+                        </div>
+                        <div>
+                            ${state.habits.length === 0 ? '<p class="text-muted mt-4">No habits created yet. Go to Habits to start building your routine!</p>' : ''}
+                            ${state.habits.map(h => `
+                                <div class="checklist-item">
+                                    <div class="flex items-center gap-4">
+                                        <div class="checkbox-wrapper ${h.done ? 'checked' : ''}" onclick="toggleHabit(${h.id})">
+                                            <i data-lucide="${h.done ? 'check-circle-2' : 'circle'}"></i>
+                                        </div>
+                                        <span style="${h.done ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${h.name}</span>
+                                    </div>
+                                    <span class="text-muted text-sm flex items-center gap-2">${h.streak} <i data-lucide="flame" style="width:14px; color:var(--accent);"></i></span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="header-top" style="margin-bottom: 16px;">
+                            <h3>Action Items</h3><button class="btn" onclick="navigate('tasks')">Add Task</button>
+                        </div>
+                        <div>
+                            ${state.tasks.filter(t => !t.done).slice(0, 4).map(t => `
+                                <div class="checklist-item">
+                                    <div class="flex items-center gap-4">
+                                        <div class="checkbox-wrapper" onclick="toggleTask(${t.id})"><i data-lucide="square"></i></div>
+                                        <span>${t.text}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                            ${state.tasks.filter(t => !t.done).length === 0 ? '<p class="text-muted mt-4">All caught up! Start adding tasks to stay productive.</p>' : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHabits() {
+            const filters = ['All Areas', 'Personal', 'Fitness', 'Learning', 'Health'];
+            const displayed = state.habitFilter === 'All Areas' ? state.habits : state.habits.filter(h => h.area === state.habitFilter);
+
+            return `
+                <div class="header-top">
+                    <div><h1>Habit Tracker</h1><p class="text-muted">Build consistency.</p></div>
+                    <button class="btn btn-primary" onclick="openModal('habitModal')"><i data-lucide="plus"></i> New Habit</button>
+                </div>
+                <div class="filter-pills">
+                    ${filters.map(f => `
+                        <div class="pill ${state.habitFilter === f ? 'active' : ''}" onclick="filterHabits('${f}')">${f}</div>
+                    `).join('')}
+                </div>
+                <div class="grid grid-2">
+                    ${displayed.map(h => `
+                        <div class="habit-card">
+                            <div class="habit-icon"><i data-lucide="${h.icon}"></i></div>
+                            <div style="flex:1;">
+                                <div style="font-weight:600; font-size:1.1rem;">${h.name}</div>
+                                <div class="text-muted text-sm flex gap-4 mt-4"><span>${h.area}</span><span>🔥 ${h.streak} Streak</span></div>
+                            </div>
+                            <div class="checkbox-wrapper ${h.done ? 'checked' : ''}" onclick="toggleHabit(${h.id})">
+                                <i data-lucide="${h.done ? 'check-circle-2' : 'circle'}" style="width:32px; height:32px;"></i>
+                            </div>
+                        </div>
+                    `).join('')}
+                    ${displayed.length === 0 ? '<p class="text-muted">No habits found in this category. Click "New Habit" to begin.</p>' : ''}
+                </div>
+            `;
+        }
+
+        function renderJournal() {
+            return `
+                <div class="header-top">
+                    <div><h1>Daily Journal</h1><p class="text-muted">Reflect on your journey.</p></div>
+                </div>
+                <div class="grid grid-3">
+                    <div class="card" style="grid-column: span 2;">
+                        <h3 class="mb-4">Write a new entry</h3>
+                        <div class="mb-4 text-muted" style="font-style: italic; font-size: 0.95rem; background: var(--bg-dark); padding: 12px; border-radius: var(--radius-md); border-left: 3px solid var(--accent);">
+                            <i data-lucide="sparkles" style="width:16px; display:inline; margin-right:4px;"></i> 
+                            ${state.promptState.currentPrompt}
+                        </div>
+                        <textarea id="journalInput" rows="6" placeholder="Type your thoughts here..."></textarea>
+                        <div class="flex mt-4" style="justify-content: flex-end;">
+                            <button class="btn btn-primary" onclick="saveJournalEntry()">Save Entry</button>
+                        </div>
+                        <h3 class="mt-4 mb-4" style="border-top: 1px solid var(--border); padding-top: 24px;">Past Entries</h3>
+                        <div class="flex" style="flex-direction: column; gap: 16px;">
+                            ${state.journal.length === 0 ? '<p class="text-muted">No entries yet. Start writing above!</p>' : ''}
+                            ${state.journal.map(j => `
+                                <div style="background: var(--bg-dark); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                                    <div class="flex justify-between items-center mb-4">
+                                        <div class="text-muted text-sm">${j.date}</div>
+                                        ${j.prompt ? `<div class="text-sm text-accent" style="opacity: 0.8; font-size: 0.8rem;">Prompt Answered</div>` : ''}
+                                    </div>
+                                    <div style="line-height: 1.5; white-space: pre-wrap;">${j.text}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="card" style="align-self: start;">
+                        <h3 class="mb-4 flex items-center gap-2"><i data-lucide="clock" class="text-accent"></i> The Prompt</h3>
+                        <p class="text-muted" style="line-height: 1.6;">Your journal prompts update dynamically every 5 hours to give you fresh perspectives and keep your reflections insightful.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMental() {
+            const maxMood = Math.max(...Object.values(state.moods), 1);
+            const totalMoods = Object.values(state.moods).reduce((a,b)=>a+b, 0);
+
+            return `
+                <div class="header-top"><div><h1>Mental Health</h1><p class="text-muted">Take a moment for yourself.</p></div></div>
+                <div class="grid grid-2">
+                    <div class="card" style="text-align: center; display:flex; flex-direction:column; align-items:center;">
+                        <h3>Box Breathing</h3>
+                        <p class="text-muted mt-4 mb-4">Follow the circle to relax your nervous system.</p>
+                        <div style="height: 200px; display:flex; align-items:center; justify-content:center; width:100%;">
+                            <div class="breath-circle" id="breathCircle">Ready</div>
+                        </div>
+                        <button class="btn mt-4" id="btnBreatheToggle" onclick="toggleBreathing()">Start Exercise</button>
+                    </div>
+                    <div class="flex" style="flex-direction: column; gap: 24px;">
+                        <div class="card">
+                            <h3>Brain Dump</h3>
+                            <p class="text-muted mt-4 mb-4">Type out stressful thoughts, then clear them away.</p>
+                            <textarea id="brainDumpInput" rows="3" placeholder="I'm feeling overwhelmed by..."></textarea>
+                            <button class="btn mt-4 w-100" style="width:100%" onclick="clearMind()"><i data-lucide="wind"></i> Clear Mind</button>
+                        </div>
+                        <div class="card">
+                            <h3>Mood Distribution</h3>
+                            ${totalMoods === 0 ? '<p class="text-muted mt-4">Log your mood on the Dashboard to see stats.</p>' : `
+                                <div class="bar-chart">
+                                    ${Object.entries(state.moods).map(([mood, count]) => `
+                                        <div class="bar ${count > 0 ? 'fill' : ''}" style="height: ${(count/maxMood)*100}%;" title="${mood}: ${count}">
+                                            <span class="bar-label" style="font-size:1.2rem;">${
+                                                mood==='awful'?'😫':mood==='bad'?'😕':mood==='neutral'?'😐':mood==='good'?'🙂':'🤩'
+                                            }</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderTasks() {
+            return `
+                <div class="header-top"><div><h1>Tasks</h1><p class="text-muted">Manage your action items.</p></div></div>
+                <div class="card" style="max-width: 800px; margin: 0 auto;">
+                    <div class="flex gap-4 mb-4">
+                        <input type="text" id="newTaskInput" placeholder="Add a new task..." onkeypress="if(event.key === 'Enter') addTask()">
+                        <button class="btn btn-primary" onclick="addTask()"><i data-lucide="plus"></i> Add</button>
+                    </div>
+                    <div>
+                        ${state.tasks.map(t => `
+                            <div class="checklist-item">
+                                <div class="flex items-center gap-4">
+                                    <div class="checkbox-wrapper ${t.done ? 'checked' : ''}" onclick="toggleTask(${t.id})">
+                                        <i data-lucide="${t.done ? 'check-square' : 'square'}"></i>
+                                    </div>
+                                    <span style="${t.done ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${t.text}</span>
+                                </div>
+                                <button class="btn" style="padding: 8px; border: none;" onclick="deleteTask(${t.id})">
+                                    <i data-lucide="trash-2" style="width: 16px; color: var(--text-muted);"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                        ${state.tasks.length === 0 ? '<p class="text-muted mt-4 text-center">No tasks currently. Enjoy your day!</p>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderRoutines() {
+            const morning = state.habits.slice(0, Math.ceil(state.habits.length/2));
+            const evening = state.habits.slice(Math.ceil(state.habits.length/2));
+
+            return `
+                <div class="header-top"><div><h1>Routines</h1><p class="text-muted">Your habits structured by time.</p></div></div>
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3 class="flex items-center gap-2 mb-4"><i data-lucide="sunrise" class="text-accent"></i> Morning Routine</h3>
+                        ${morning.map(h => `
+                            <div class="checklist-item">
+                                <div class="flex items-center gap-4">
+                                    <div class="checkbox-wrapper ${h.done ? 'checked' : ''}" onclick="toggleHabit(${h.id})">
+                                        <i data-lucide="${h.done ? 'check-circle-2' : 'circle'}"></i>
+                                    </div>
+                                    <span style="${h.done ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${h.name}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                        ${morning.length === 0 ? '<p class="text-muted">No habits available to assign to morning.</p>' : ''}
+                    </div>
+                    <div class="card">
+                        <h3 class="flex items-center gap-2 mb-4"><i class="text-accent" data-lucide="moon"></i> Evening Routine</h3>
+                        ${evening.map(h => `
+                            <div class="checklist-item">
+                                <div class="flex items-center gap-4">
+                                    <div class="checkbox-wrapper ${h.done ? 'checked' : ''}" onclick="toggleHabit(${h.id})">
+                                        <i data-lucide="${h.done ? 'check-circle-2' : 'circle'}"></i>
+                                    </div>
+                                    <span style="${h.done ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${h.name}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                        ${evening.length === 0 ? '<p class="text-muted">No habits available to assign to evening.</p>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderInsights() {
+            const completedHabits = state.habits.filter(h=>h.done).length;
+            const completedTasks = state.tasks.filter(t=>t.done).length;
+            const totalMoodsLogged = Object.values(state.moods).reduce((a,b)=>a+b, 0);
+
+            return `
+                <div class="header-top"><div><h1>Insights</h1><p class="text-muted">Your progress over time.</p></div></div>
+                <div class="grid grid-3">
+                    <div class="card stat-card" style="align-items: center; text-align: center;">
+                        <i data-lucide="award" style="width: 48px; height: 48px; color: var(--accent); margin-bottom: 12px;"></i>
+                        <div class="text-muted">Total Level</div>
+                        <div class="stat-value">${state.user.level}</div>
+                    </div>
+                    <div class="card stat-card" style="align-items: center; text-align: center;">
+                        <i data-lucide="check-circle" style="width: 48px; height: 48px; color: var(--success); margin-bottom: 12px;"></i>
+                        <div class="text-muted">Habits Done</div>
+                        <div class="stat-value">${completedHabits} / ${state.habits.length || 0}</div>
+                    </div>
+                    <div class="card stat-card" style="align-items: center; text-align: center;">
+                        <i data-lucide="list-todo" style="width: 48px; height: 48px; color: #3b82f6; margin-bottom: 12px;"></i>
+                        <div class="text-muted">Tasks Completed</div>
+                        <div class="stat-value">${completedTasks} / ${state.tasks.length || 0}</div>
+                    </div>
+                </div>
+                <div class="card mt-4">
+                    <h3>Engagement Summary</h3>
+                    <p class="text-muted mt-4">You have earned <strong>${state.user.xp} XP</strong> towards your next level.</p>
+                    <p class="text-muted mt-4">You have journaled <strong>${state.journal.length}</strong> times.</p>
+                    <p class="text-muted mt-4">You have logged your mood <strong>${totalMoodsLogged}</strong> times.</p>
+                </div>
+            `;
+        }
+
+        function renderSettings() {
+            return `
+                <div class="header-top">
+                    <div><h1>Settings & Profile</h1><p class="text-muted">Personalize your Nexus experience.</p></div>
+                </div>
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3 class="flex items-center gap-2 mb-4"><i data-lucide="user" class="text-accent"></i> Personal Profile</h3>
+                        <p class="text-muted text-sm mb-4">This information personalizes your dashboard and greetings.</p>
+                        <div class="flex" style="flex-direction:column; gap:20px;">
+                            <div>
+                                <label class="text-muted text-sm" style="display:block; margin-bottom:8px;">Display Name</label>
+                                <input type="text" id="profileName" value="${state.user.name}" placeholder="e.g. Alex" onblur="updateProfile('name', this.value)">
+                            </div>
+                            <div>
+                                <label class="text-muted text-sm" style="display:block; margin-bottom:8px;">Your Main Focus / Goal</label>
+                                <input type="text" id="profileGoal" value="${state.user.goal}" placeholder="What drives you? e.g. To be healthier." onblur="updateProfile('goal', this.value)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="flex items-center gap-2 mb-4"><i data-lucide="sliders" class="text-accent"></i> Preferences & Data</h3>
+                        <div class="flex" style="flex-direction:column; gap:16px;">
+                            
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div style="font-weight: 500;">App Theme</div>
+                                    <div class="text-muted text-sm">Switch between light and dark mode</div>
+                                </div>
+                                <button class="btn" onclick="toggleTheme()"><i data-lucide="${state.user.theme === 'light' ? 'moon' : 'sun'}"></i> Toggle</button>
+                            </div>
+                            <hr style="border-color: var(--border); margin: 4px 0;">
+
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div style="font-weight: 500;">Notifications</div>
+                                    <div class="text-muted text-sm">Enable in-app toasts for XP and tasks</div>
+                                </div>
+                                <button class="btn" onclick="toggleNotifications()">
+                                    <i data-lucide="${state.user.notifications ? 'bell' : 'bell-off'}"></i> ${state.user.notifications ? 'Enabled' : 'Disabled'}
+                                </button>
+                            </div>
+                            <hr style="border-color: var(--border); margin: 4px 0;">
+
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div style="font-weight: 500;">Export Data</div>
+                                    <div class="text-muted text-sm">Download your progress as a file</div>
+                                </div>
+                                <button class="btn" onclick="exportData()"><i data-lucide="download"></i> Export</button>
+                            </div>
+                            <hr style="border-color: var(--border); margin: 4px 0;">
+
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div style="font-weight: 500; color: var(--danger);">Danger Zone</div>
+                                    <div class="text-muted text-sm">Permanently reset all stats & progress</div>
+                                </div>
+                                <button class="btn" style="color: var(--danger); border-color: var(--danger);" onclick="resetData()">
+                                    <i data-lucide="alert-triangle"></i> Reset All
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Init ---
+        updateUI();
+    </script>
+</body>
+</html>
